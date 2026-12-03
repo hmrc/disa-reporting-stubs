@@ -1,7 +1,7 @@
 
 # disa-reporting-stubs
 
-This is a placeholder README.md for a new repository
+This service supports the [disa-reporting](https://github.com/hmrc/disa-reporting) and [disa-reporting-frontend](https://github.com/hmrc/disa-reporting-frontend) services.
 
 ### License
 

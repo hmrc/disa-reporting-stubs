@@ -14,9 +14,20 @@ lazy val microservice = Project("disa-reporting-stubs", file("."))
     scalacOptions += "-Wconf:src=routes/.*:s",
   )
   .settings(CodeCoverageSettings.settings: _*)
+  .settings(PlayKeys.playDefaultPort := 12109)
+
+Test / javaOptions += "-Dlogger.resource=logback-test.xml"
+Test / classLoaderLayeringStrategy := ClassLoaderLayeringStrategy.Flat
+Test / fork := true
 
 lazy val it = project
   .enablePlugins(PlayScala)
   .dependsOn(microservice % "test->test")
   .settings(DefaultBuildSettings.itSettings())
   .settings(libraryDependencies ++= AppDependencies.it)
+
+addCommandAlias("prePrChecks", ";scalafmtCheckAll;scalafmtSbtCheck")
+addCommandAlias(
+  "precommit",
+  ";scalafmtAll;Test / scalafmtAll;it / Test / scalafmtAll;coverage;test;it / test;coverageReport"
+)
