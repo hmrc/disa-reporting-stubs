@@ -1,3 +1,4 @@
 # microservice specific routes
 
-GET        /hello-world             uk.gov.hmrc.disareportingstubs.controllers.MicroserviceHelloWorldController.hello
+GET     /monthly/:zReference/:taxYear/:month/results  uk.gov.hmrc.disareportingstubs.controllers.monthly.MonthlyReconciliationReportController.getMonthlyReport(zReference: String, taxYear: String, month: String, cursor: Option[String], limit: Int ?= 200)
+POST    /monthly/:zReference/reconciliation           uk.gov.hmrc.disareportingstubs.controllers.monthly.GenerateMonthlyReportController.create(zReference: String)

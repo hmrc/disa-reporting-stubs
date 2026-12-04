@@ -29,5 +29,5 @@ lazy val it = project
 addCommandAlias("prePrChecks", ";scalafmtCheckAll;scalafmtSbtCheck")
 addCommandAlias(
   "precommit",
-  ";scalafmtAll;Test / scalafmtAll;it / Test / scalafmtAll;coverage;test;it / test;coverageReport"
+  ";scalafmtAll;Test / scalafmtAll;it / Test / scalafmtAll;scalafmtSbt;coverage;test;it / test;coverageReport"
 )

@@ -14,18 +14,22 @@
  * limitations under the License.
  */
 
-package uk.gov.hmrc.disareportingstubs.controllers
+package uk.gov.hmrc.disareportingstubs.models.monthly
 
-import play.api.mvc.{Action, AnyContent, ControllerComponents}
-import uk.gov.hmrc.play.bootstrap.backend.controller.BackendController
+import play.api.libs.json.*
+import uk.gov.hmrc.mongo.play.json.formats.MongoJavatimeFormats
 
-import javax.inject.{Inject, Singleton}
+import java.time.Instant
 
-@Singleton()
-class MicroserviceHelloWorldController @Inject() (
-  cc: ControllerComponents
-) extends BackendController(cc):
+case class MonthlyReportEvent(
+  reportId: String,
+  zReference: String,
+  createdAt: Instant = Instant.now()
+)
 
-  val hello: Action[AnyContent] =
-    Action:
-      implicit request => Ok("Hello world")
+object MonthlyReportEvent {
+  private implicit val instantFormat: Format[Instant] =
+    Format(MongoJavatimeFormats.instantReads.orElse(Reads.DefaultInstantReads), MongoJavatimeFormats.instantWrites)
+
+  implicit val format: OFormat[MonthlyReportEvent] = Json.format[MonthlyReportEvent]
+}
