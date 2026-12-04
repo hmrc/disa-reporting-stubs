@@ -29,7 +29,7 @@ trait MonthlyReportingTestData {
   protected val validAccountNumber: String = "100000001"
 
   protected val authorizationHeader: (String, String) = AUTHORIZATION -> "Bearer token"
-  protected val validReportPayload: JsObject =
+  protected val validReportPayload: JsObject          =
     Json.obj("oversubscribed" -> 2, "traceAndMatch" -> 1, "failedEligibility" -> 1)
 
   protected val monthlyReportCleanupPath: String = "/test-only/reconciliation-report-data/cleanup"

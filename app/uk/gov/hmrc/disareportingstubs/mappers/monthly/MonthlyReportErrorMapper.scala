@@ -22,7 +22,8 @@ object MonthlyReportErrorMapper {
   private val invalidCursorCode = "INVALID_CURSOR"
 
   val badRequestError: MonthlyReportErrorResponse     = MonthlyReportErrorResponse("BAD_REQUEST", "Bad request")
-  val reportNotFoundError: MonthlyReportErrorResponse = MonthlyReportErrorResponse("REPORT_NOT_FOUND", "Report not found")
+  val reportNotFoundError: MonthlyReportErrorResponse =
+    MonthlyReportErrorResponse("REPORT_NOT_FOUND", "Report not found")
   val invalidCursorError: MonthlyReportErrorResponse  = MonthlyReportErrorResponse(invalidCursorCode, invalidCursorCode)
 
   def issueLimitExceeded(limit: Int): MonthlyReportErrorResponse =

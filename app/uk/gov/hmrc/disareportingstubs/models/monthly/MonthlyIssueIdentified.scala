@@ -45,7 +45,7 @@ object MonthlyIssueIdentified {
     override def reads(json: JsValue): JsResult[MonthlyIssueIdentified] =
       (json \ "code").validate[String].flatMap {
         case OverSubscribedCode => json.validate[MonthlyIssueIdentifiedOverSubscribed]
-        case _                 => json.validate[MonthlyIssueIdentifiedMessage]
+        case _                  => json.validate[MonthlyIssueIdentifiedMessage]
       }
 
     override def writes(issue: MonthlyIssueIdentified): JsValue = issue match {

@@ -49,7 +49,7 @@ class MonthlyReconciliationReportController @Inject() (
   private val perfTestZReference   = "Z0[0-9]{7}".r
   private val perfTestTotalRecords = 1000
   private val maxLimit             = 1000
-  private val retrievalLogContext = "[MonthlyReconciliationReportController][nonPerfTestReport]"
+  private val retrievalLogContext  = "[MonthlyReconciliationReportController][nonPerfTestReport]"
 
   def getMonthlyReport(
     zReference: String,
@@ -59,11 +59,11 @@ class MonthlyReconciliationReportController @Inject() (
     limit: Int
   ): Action[AnyContent] = Action.async { implicit request =>
     cursor.fold(Option(0))(decodeCursor) match {
-      case None                                     => Future.successful(BadRequest(Json.toJson(invalidCursorError)))
-      case Some(_) if limit < 1 || limit > maxLimit => Future.successful(BadRequest(Json.toJson(badRequestError)))
+      case None                                                   => Future.successful(BadRequest(Json.toJson(invalidCursorError)))
+      case Some(_) if limit < 1 || limit > maxLimit               => Future.successful(BadRequest(Json.toJson(badRequestError)))
       case Some(offset) if perfTestZReference.matches(zReference) =>
         Future.successful(perfTestMonthlyReport(zReference, offset, limit, cursor.nonEmpty))
-      case Some(offset)                             =>
+      case Some(offset)                                           =>
         implicit val hc: HeaderCarrier = HeaderCarrierConverter.fromRequest(request)
         authorised()
           .retrieve(credentials) {

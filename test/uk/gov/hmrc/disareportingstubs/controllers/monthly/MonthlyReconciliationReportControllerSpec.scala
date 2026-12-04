@@ -55,7 +55,7 @@ class MonthlyReconciliationReportControllerSpec extends MonthlyReportBaseUnitSpe
       status(result) shouldBe OK
       val report = contentAsJson(result).as[MonthlyReturnResultResponse]
       report.returnResults should have size 500
-      report.nextCursor shouldBe Some(encodeCursor(500))
+      report.nextCursor  shouldBe Some(encodeCursor(500))
       verifyNoInteractions(authConnector, retrieveReportService)
     }
 
@@ -72,7 +72,8 @@ class MonthlyReconciliationReportControllerSpec extends MonthlyReportBaseUnitSpe
       first.returnResults should have size 600
       first.nextCursor  shouldBe Some(encodeCursor(600))
 
-      val finalPage = controller.getMonthlyReport(validZReference, validTaxYear, validMonth, first.nextCursor, 600)(request)
+      val finalPage =
+        controller.getMonthlyReport(validZReference, validTaxYear, validMonth, first.nextCursor, 600)(request)
       status(finalPage) shouldBe OK
       val last = contentAsJson(finalPage).as[MonthlyReturnResultResponse]
       last.returnResults should have size 400
@@ -89,7 +90,11 @@ class MonthlyReconciliationReportControllerSpec extends MonthlyReportBaseUnitSpe
       when(authConnector.authorise[Option[Credentials]](any(), any())(any(), any()))
         .thenReturn(Future.failed(MissingBearerToken()))
       val issue  =
-        MonthlyReturnResult(validAccountNumber, "AB123457C", MonthlyIssueIdentifiedMessage("FAILED_ELIGIBILITY", "Failed eligibility"))
+        MonthlyReturnResult(
+          validAccountNumber,
+          "AB123457C",
+          MonthlyIssueIdentifiedMessage("FAILED_ELIGIBILITY", "Failed eligibility")
+        )
       val report = MonthlyReturnResultResponse(Seq(issue), None)
       when(retrieveReportService.getMonthlyReport(validZReference, validTaxYear, validMonth, 0, 10))
         .thenReturn(Future.successful(Right(report)))
@@ -97,7 +102,7 @@ class MonthlyReconciliationReportControllerSpec extends MonthlyReportBaseUnitSpe
       val result =
         controller.getMonthlyReport(validZReference, validTaxYear, validMonth, None, 10)(FakeRequest(GET, reportPath))
 
-      status(result)                                 shouldBe OK
+      status(result)                                        shouldBe OK
       contentAsJson(result).as[MonthlyReturnResultResponse] shouldBe report
     }
 

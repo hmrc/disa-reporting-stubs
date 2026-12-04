@@ -34,12 +34,12 @@ class TestOnlyMonthlyReconciliationReportDataControllerSpec extends MonthlyRepor
 
   private val reportEventRepository = mock[MonthlyReportEventRepository]
   private val reportIssueRepository = mock[MonthlyReportIssueRepository]
-  private val controller = new TestOnlyMonthlyReconciliationReportDataController(
+  private val controller            = new TestOnlyMonthlyReconciliationReportDataController(
     stubControllerComponents(),
     reportEventRepository,
     reportIssueRepository
   )
-  private val lowerCaseZReference = validZReference.toLowerCase(Locale.ROOT)
+  private val lowerCaseZReference   = validZReference.toLowerCase(Locale.ROOT)
 
   override def beforeEach(): Unit = {
     super.beforeEach()
