@@ -22,4 +22,6 @@ import play.api.Configuration
 @Singleton
 class AppConfig @Inject() (config: Configuration):
 
-  val appName: String = config.get[String]("appName")
+  val appName: String              = config.get[String]("appName")
+  val monthlyReportIssueLimit: Int = config.get[Int]("monthly.report-issue-limit")
+  val monthlyReportTtlDays: Int    = config.get[Int]("monthly.report-ttl-days")
