@@ -18,6 +18,7 @@ package uk.gov.hmrc.disareportingstubs
 
 import play.api.{Configuration, Environment}
 import play.api.inject.{Binding, Module => AppModule}
+import uk.gov.hmrc.disareportingstubs.models.monthly.{RegexZReferenceValidator, ZReferenceValidator}
 
 import java.time.Clock
 
@@ -27,5 +28,7 @@ class Module extends AppModule:
     environment: Environment,
     configuration: Configuration
   ): Seq[Binding[_]] =
-    bind[Clock].toInstance(Clock.systemDefaultZone) :: // inject if current time needs to be controlled in unit tests
-      Nil
+    Seq(
+      bind[Clock].toInstance(Clock.systemDefaultZone),
+      bind[ZReferenceValidator].to[RegexZReferenceValidator]
+    )

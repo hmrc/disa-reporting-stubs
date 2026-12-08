@@ -47,16 +47,33 @@ class MonthlyReconciliationReportControllerSpec extends MonthlyReportBaseUnitSpe
   }
 
   "getMonthlyReport" should {
-    "return a generated report for a reserved performance-test reference without looking up credentials or querying Mongo" in {
-      val zReference = "Z00000000"
-      val request    = FakeRequest(GET, monthlyReportResultsPath(zReference))
-      val result     = controller.getMonthlyReport(zReference, validTaxYear, validMonth, None, 500)(request)
+    "generate reports for a reserved reference across reporting periods without checking credentials or querying Mongo" in {
+      val zReference = "Z000000"
+      Seq(validTaxYear -> validMonth, "2027-28" -> "JAN").foreach { case (taxYear, month) =>
+        val request = FakeRequest(GET, s"/monthly/$zReference/$taxYear/$month/results")
+        val result  = controller.getMonthlyReport(zReference, taxYear, month, None, 500)(request)
 
-      status(result) shouldBe OK
-      val report = contentAsJson(result).as[MonthlyReturnResultResponse]
-      report.returnResults should have size 500
-      report.nextCursor  shouldBe Some(encodeCursor(500))
+        status(result) shouldBe OK
+        val report = contentAsJson(result).as[MonthlyReturnResultResponse]
+        report.returnResults should have size 500
+        report.nextCursor  shouldBe Some(encodeCursor(500))
+      }
       verifyNoInteractions(authConnector, retrieveReportService)
+    }
+
+    "use stored results for a six-digit reference outside the reserved range" in {
+      val zReference = "Z100000"
+      val report     = MonthlyReturnResultResponse(Seq.empty, None)
+      when(authConnector.authorise[Option[Credentials]](any(), any())(any(), any()))
+        .thenReturn(Future.successful(None))
+      when(retrieveReportService.getMonthlyReport(zReference, validTaxYear, validMonth, 0, 500))
+        .thenReturn(Future.successful(Right(report)))
+
+      val request = FakeRequest(GET, monthlyReportResultsPath(zReference))
+      val result  = controller.getMonthlyReport(zReference, validTaxYear, validMonth, None, 500)(request)
+
+      status(result)                                        shouldBe OK
+      contentAsJson(result).as[MonthlyReturnResultResponse] shouldBe report
     }
 
     "page through a generated report without querying Mongo for a performance-test credential" in {
