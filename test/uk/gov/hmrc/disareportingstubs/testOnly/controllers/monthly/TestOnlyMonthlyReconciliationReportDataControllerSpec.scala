@@ -23,7 +23,7 @@ import play.api.http.MimeTypes.JSON
 import play.api.libs.json.Json
 import play.api.test.FakeRequest
 import play.api.test.Helpers.*
-import uk.gov.hmrc.disareportingstubs.models.monthly.MonthlyReportEvent
+import uk.gov.hmrc.disareportingstubs.models.monthly.{MonthlyReportEvent, RegexZReferenceValidator}
 import uk.gov.hmrc.disareportingstubs.repositories.monthly.{MonthlyReportEventRepository, MonthlyReportIssueRepository}
 import uk.gov.hmrc.disareportingstubs.utils.monthly.MonthlyReportBaseUnitSpec
 
@@ -37,7 +37,8 @@ class TestOnlyMonthlyReconciliationReportDataControllerSpec extends MonthlyRepor
   private val controller            = new TestOnlyMonthlyReconciliationReportDataController(
     stubControllerComponents(),
     reportEventRepository,
-    reportIssueRepository
+    reportIssueRepository,
+    new RegexZReferenceValidator
   )
   private val lowerCaseZReference   = validZReference.toLowerCase(Locale.ROOT)
 
@@ -53,11 +54,12 @@ class TestOnlyMonthlyReconciliationReportDataControllerSpec extends MonthlyRepor
 
   "delete" should {
     "delete report issues and events for normalized Z-references" in {
-      val zReferences  = Seq(validZReference, otherZReference)
-      val reportIds    = Seq(firstReportId, secondReportId)
-      val reportEvents = Seq(
+      val sixDigitReference = "Z456789"
+      val zReferences       = Seq(validZReference, sixDigitReference)
+      val reportIds         = Seq(firstReportId, secondReportId)
+      val reportEvents      = Seq(
         MonthlyReportEvent(firstReportId, validZReference),
-        MonthlyReportEvent(secondReportId, otherZReference)
+        MonthlyReportEvent(secondReportId, sixDigitReference)
       )
 
       when(reportEventRepository.findByZReferences(zReferences)).thenReturn(Future.successful(reportEvents))
@@ -65,7 +67,7 @@ class TestOnlyMonthlyReconciliationReportDataControllerSpec extends MonthlyRepor
       when(reportIssueRepository.deleteByReportIds(reportIds)).thenReturn(Future.unit)
       when(reportEventRepository.deleteByZReferences(zReferences)).thenReturn(Future.unit)
 
-      val result = controller.delete()(request(Seq(lowerCaseZReference, otherZReference, validZReference)))
+      val result = controller.delete()(request(Seq(lowerCaseZReference, sixDigitReference, validZReference)))
 
       status(result) shouldBe NO_CONTENT
       val deletionOrder = mockitoInOrder(reportIssueRepository, reportEventRepository)
@@ -91,7 +93,7 @@ class TestOnlyMonthlyReconciliationReportDataControllerSpec extends MonthlyRepor
     }
 
     "return BadRequest when a Z-reference is invalid" in {
-      val result = controller.delete()(request(Seq("invalid")))
+      val result = controller.delete()(request(Seq(validZReference, "Z12345678")))
 
       status(result) shouldBe BAD_REQUEST
       verify(reportEventRepository, never()).findByZReferences(any())

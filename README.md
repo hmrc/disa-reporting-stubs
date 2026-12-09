@@ -16,8 +16,9 @@ Generate a report first using the Test Support API or the stub POST below. A suc
 the next request. Omit `cursor` for the first page. `limit` defaults to 200 and accepts 1 to 1000.
 
 Invalid pagination returns `400`; a missing report returns `404 REPORT_NOT_FOUND`; `Z1500` simulates a `500`.
-Z-references with eight digits starting with zero are reserved for the Returns performance suite. They receive generated
-results without a stored report, as do requests authenticated directly with Returns performance-test credentials.
+Z-references `Z000000` to `Z099999` are reserved for the Returns performance suite in any reporting period.
+They receive generated results without a stored report, as do requests authenticated directly with Returns
+performance-test credentials.
 
 ## Generate a reconciliation report
 

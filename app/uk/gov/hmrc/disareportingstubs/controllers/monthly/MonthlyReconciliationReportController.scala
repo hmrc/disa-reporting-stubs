@@ -46,7 +46,7 @@ class MonthlyReconciliationReportController @Inject() (
     with Logging {
 
   private val perfTestCredIdPrefix = "disa-returns-perf-test"
-  private val perfTestZReference   = "Z0[0-9]{7}".r
+  private val perfTestZReference   = "Z0[0-9]{5}".r
   private val perfTestTotalRecords = 1000
   private val maxLimit             = 1000
   private val retrievalLogContext  = "[MonthlyReconciliationReportController][nonPerfTestReport]"

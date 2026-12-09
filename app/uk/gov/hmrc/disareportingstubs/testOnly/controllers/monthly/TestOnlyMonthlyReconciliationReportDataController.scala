@@ -19,7 +19,7 @@ package uk.gov.hmrc.disareportingstubs.testOnly.controllers.monthly
 import jakarta.inject.{Inject, Singleton}
 import play.api.libs.json.JsValue
 import play.api.mvc.{Action, ControllerComponents}
-import uk.gov.hmrc.disareportingstubs.models.monthly.MonthlyZReference
+import uk.gov.hmrc.disareportingstubs.models.monthly.ZReferenceValidator
 import uk.gov.hmrc.disareportingstubs.repositories.monthly.{MonthlyReportEventRepository, MonthlyReportIssueRepository}
 import uk.gov.hmrc.play.bootstrap.backend.controller.BackendController
 
@@ -29,19 +29,20 @@ import scala.concurrent.{ExecutionContext, Future}
 class TestOnlyMonthlyReconciliationReportDataController @Inject() (
   cc: ControllerComponents,
   reportEventRepository: MonthlyReportEventRepository,
-  reportIssueRepository: MonthlyReportIssueRepository
+  reportIssueRepository: MonthlyReportIssueRepository,
+  zReferenceValidator: ZReferenceValidator
 )(implicit ec: ExecutionContext)
     extends BackendController(cc) {
 
   def delete(): Action[JsValue] = Action.async(parse.json) { request =>
     (request.body \ "zReferences").validate[Seq[String]].asOpt match {
       case Some(zReferences) if zReferences.nonEmpty =>
-        val normalized = zReferences.map(MonthlyZReference.normalize)
+        val normalised = zReferences.map(zReferenceValidator.normalise)
 
-        if (normalized.exists(_.isEmpty)) {
+        if (normalised.exists(_.isEmpty)) {
           Future.successful(BadRequest)
         } else {
-          val normalizedZReferences = normalized.flatten.distinct
+          val normalizedZReferences = normalised.flatten.distinct
 
           for {
             reportEvents <- reportEventRepository.findByZReferences(normalizedZReferences)
